@@ -14,7 +14,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Ultrahard Steel Blade: a sword that doubles as the 3D Maneuver Gear trigger. */
 public class OdmBladeItem extends Item {
 	private static final double RANGE = 48.0;
 
@@ -26,7 +25,7 @@ public class OdmBladeItem extends Item {
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
 		if (!legs.is(ModItems.MANEUVER_GEAR)) {
-			return InteractionResult.PASS; // no gear equipped -> behaves like a normal sword
+			return InteractionResult.PASS;
 		}
 
 		Vec3 eye = player.getEyePosition();
@@ -34,26 +33,28 @@ public class OdmBladeItem extends Item {
 		BlockHitResult hit = level.clip(
 			new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		if (hit.getType() == HitResult.Type.MISS) {
-			return InteractionResult.FAIL; // nothing to anchor to
+			return InteractionResult.FAIL;
 		}
 
+		if (level.isClientSide()) {
+			Vec3 from = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
+			Vec3 toAnchor = hit.getLocation().subtract(from);
+			double dist = toAnchor.length();
+			double power = Math.min(2.4, 0.7 + dist * 0.055);
+
+			Vec3 motion = player.getDeltaMovement().scale(0.35)
+				.add(toAnchor.normalize().scale(power))
+				.add(0.0, 0.18, 0.0);
+			player.setDeltaMovement(motion);
+		}
+		player.resetFallDistance();
+
 		if (!level.isClientSide()) {
-			        if (level.isClientSide()) {
-            Vec3 from = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
-            Vec3 toAnchor = hit.getLocation().subtract(from);
-            double dist = toAnchor.length();
-            double power = Math.min(2.4, 0.7 + dist * 0.055);
-
-            Vec3 motion = player.getDeltaMovement().scale(0.35)
-                .add(toAnchor.normalize().scale(power))
-                .add(0.0, 0.18, 0.0);
-            player.setDeltaMovement(motion);
-        }
-        player.resetFallDistance();
-
-        if (!level.isClientSide()) {
-            legs.hurtAndBreak(1, player, EquipmentSlot.LEGS);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.7F, 1.4F);
-            player.getCooldowns().addCooldown(player.getItemInHand(hand), 15);
-        }
+			legs.hurtAndBreak(1, player, EquipmentSlot.LEGS);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.7F, 1.4F);
+			player.getCooldowns().addCooldown(player.getItemInHand(hand), 15);
+		}
+		return InteractionResult.SUCCESS;
+	}
+}
