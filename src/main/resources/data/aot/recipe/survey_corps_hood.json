@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "equipment",
+  "pattern": ["GGG", "G G"],
+  "key": { "G": "minecraft:green_wool" },
+  "result": { "id": "aot:survey_corps_hood", "count": 1 } }

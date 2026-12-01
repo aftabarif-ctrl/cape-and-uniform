@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "aot",
+  "version": "${version}",
+  "name": "Attack on Titan: Survey Corps",
+  "description": "Adds the Survey Corps hooded cloak, 3D Maneuver Gear, ultrahard steel blades and gas canisters.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.scouts.aot.AotMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

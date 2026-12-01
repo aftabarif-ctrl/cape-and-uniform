@@ -1,0 +1,4 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc",
+  "pattern": [" I ", "IRI", " I "],
+  "key": { "I": "minecraft:iron_ingot", "R": "minecraft:redstone" },
+  "result": { "id": "aot:gas_canister", "count": 2 } }
