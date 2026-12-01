@@ -38,23 +38,22 @@ public class OdmBladeItem extends Item {
 		}
 
 		if (!level.isClientSide()) {
-			Vec3 from = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
-			Vec3 toAnchor = hit.getLocation().subtract(from);
-			double dist = toAnchor.length();
-			double power = Math.min(2.4, 0.7 + dist * 0.055);
+			        if (level.isClientSide()) {
+            Vec3 from = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
+            Vec3 toAnchor = hit.getLocation().subtract(from);
+            double dist = toAnchor.length();
+            double power = Math.min(2.4, 0.7 + dist * 0.055);
 
-			Vec3 motion = player.getDeltaMovement().scale(0.35)
-				.add(toAnchor.normalize().scale(power))
-				.add(0.0, 0.18, 0.0);
-			player.setDeltaMovement(motion);
-			player.hurtMarked = true;   // sync velocity to the client
-			player.resetFallDistance(); // gas-assisted landings
+            Vec3 motion = player.getDeltaMovement().scale(0.35)
+                .add(toAnchor.normalize().scale(power))
+                .add(0.0, 0.18, 0.0);
+            player.setDeltaMovement(motion);
+        }
+        player.resetFallDistance();
 
-			legs.hurtAndBreak(1, player, EquipmentSlot.LEGS); // burns gas
-			level.playSound(null, player.getX(), player.getY(), player.getZ(),
-				SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.7F, 1.4F);
-			player.getCooldowns().addCooldown(player.getItemInHand(hand), 15);
-		}
-		return InteractionResult.SUCCESS;
-	}
-}
+        if (!level.isClientSide()) {
+            legs.hurtAndBreak(1, player, EquipmentSlot.LEGS);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.7F, 1.4F);
+            player.getCooldowns().addCooldown(player.getItemInHand(hand), 15);
+        }
